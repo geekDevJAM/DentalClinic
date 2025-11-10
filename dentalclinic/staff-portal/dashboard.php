@@ -1,0 +1,194 @@
+<?php
+session_start();
+error_reporting(0);
+include('include/config.php');
+include('include/checklogin.php');
+check_login();
+// error_reporting(E_ALL);
+// ini_set('display_errors', 1);
+
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Staff | Dashboard</title>
+    <link href="http://fonts.googleapis.com/css?family=Lato:300,400,400italic,600,700|Raleway:300,400,500,600,700|Crete+Round:400italic" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" href="vendor/bootstrap/css/bootstrap.min.css">
+    <link rel="stylesheet" href="vendor/fontawesome/css/font-awesome.min.css">
+    <link rel="stylesheet" href="vendor/themify-icons/themify-icons.min.css">
+    <link rel="icon" type="image/x-icon" href="ignacio dental logo.jpg">
+    <link href="vendor/animate.css/animate.min.css" rel="stylesheet" media="screen">
+    <link href="vendor/perfect-scrollbar/perfect-scrollbar.min.css" rel="stylesheet" media="screen">
+    <link href="vendor/switchery/switchery.min.css" rel="stylesheet" media="screen">
+    <link href="vendor/bootstrap-touchspin/jquery.bootstrap-touchspin.min.css" rel="stylesheet" media="screen">
+    <link href="vendor/select2/select2.min.css" rel="stylesheet" media="screen">
+    <link href="vendor/bootstrap-datepicker/bootstrap-datepicker3.standalone.min.css" rel="stylesheet" media="screen">
+    <link href="vendor/bootstrap-timepicker/bootstrap-timepicker.min.css" rel="stylesheet" media="screen">
+    <link rel="stylesheet" href="assets/css/styles.css">
+    <link rel="stylesheet" href="assets/css/plugins.css">
+    <link rel="stylesheet" href="assets/css/themes/theme-1.css" id="skin_color" />
+</head>
+<body>
+    <div id="app">
+        <?php include('include/sidebar.php'); ?>
+        <div class="app-content">
+            <?php include('include/header.php'); ?>
+
+            <div class="main-content">
+                <div class="wrap-content container" id="container">
+                    <section id="page-title">
+                        <div class="row">
+                            <div class="col-sm-8">
+                                <h1 class="mainTitle">Staff | Dashboard</h1>
+                            </div>
+                            <ol class="breadcrumb">
+                                <li>
+                                    <span>Staff</span>
+                                </li>
+                                <li class="active">
+                                    <span>Dashboard</span>
+                                </li>
+                            </ol>
+                        </div>
+                    </section>
+
+                    <div class="container-fluid container-fullw bg-white">
+                        <div class="row">
+                            <div class="col-sm-4">
+                                <div class="panel panel-white no-radius text-center">
+                                    <div class="panel-body">
+                                        <span class="fa-stack fa-2x"> 
+                                            <i class="fa fa-square fa-stack-2x text-primary"></i> 
+                                            <i class="fa fa-list-ol fa-stack-1x fa-inverse"></i> 
+                                        </span>
+                                        <h2 class="StepTitle">Today's Appointments</h2>
+                                        <p class="links cl-effect-1">
+                                            <a href="appointment-list.php">
+                                            <?php 
+                                                $secretaryId = $_SESSION['dlogin'];
+                                                $sql = mysqli_query($con, "
+                                                    SELECT COUNT(*) AS appointments 
+                                                    FROM appointment 
+                                                    INNER JOIN staffs ON staffs.staffEmail = '$secretaryId' 
+                                                    WHERE appointment.branch = staffs.branchDeployment
+                                                    AND appointment.appointmentDate = CURDATE()
+                                                ");
+                                                $row = mysqli_fetch_assoc($sql);
+                                                $appointments = $row['appointments'];
+                                                ?>
+                                                View Appointments: <?php echo htmlentities($appointments); ?>
+                                            </a>
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-sm-4">
+                                <div class="panel panel-white no-radius text-center">
+                                    <div class="panel-body">
+                                        <span class="fa-stack fa-2x"> 
+                                            <i class="fa fa-square fa-stack-2x text-primary"></i> 
+                                            <i class="fa fa-list-ul fa-stack-1x fa-inverse"></i> 
+                                        </span>
+                                        <h2 class="StepTitle">New Appointments</h2>
+                                        <p class="links cl-effect-1">
+                                            <a href="new-appointment.php">
+                                                <?php 
+                                                $secretaryId = $_SESSION['dlogin'];
+                                                $sql = mysqli_query($con, "
+                                                    SELECT COUNT(*) AS totalNewAppointments 
+                                                    FROM newappointment 
+                                                    INNER JOIN staffs ON staffs.staffEmail = '$secretaryId' 
+                                                    WHERE newappointment.branch = staffs.branchDeployment
+                                                ");
+                                                $row = mysqli_fetch_assoc($sql);
+                                                $totalNewAppointments = $row['totalNewAppointments'];
+                                                ?>
+                                                New Appointments: <?php echo htmlentities($totalNewAppointments); ?>
+                                            </a> 
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-sm-4">
+                                <div class="panel panel-white no-radius text-center">
+                                    <div class="panel-body">
+                                        <span class="fa-stack fa-2x"> 
+                                            <i class="fa fa-square fa-stack-2x text-primary"></i> 
+                                            <i class="fa fa-list-ul fa-stack-1x fa-inverse"></i> 
+                                        </span>
+                                        <h2 class="StepTitle">Cancelled Appointments</h2>
+                                        <p class="links cl-effect-1">
+                                            <a href="cancelled-appointment.php">
+                                                <?php 
+                                                $secretaryId = $_SESSION['dlogin'];
+                                                $sql = mysqli_query($con, "
+                                                    SELECT COUNT(*) AS cancelled 
+                                                    FROM cancelled 
+                                                    INNER JOIN staffs ON staffs.staffEmail = '$secretaryId' 
+                                                    WHERE 
+                                                    cancelled.branch = staffs.branchDeployment
+                                                ");
+                                                $row = mysqli_fetch_assoc($sql);
+                                                $cancelled = $row['cancelled'];
+                                                ?>
+                                                Total Cancelled: <?php echo htmlentities($cancelled); ?>
+                                            </a>
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-sm-4">
+                                <div class="panel panel-white no-radius text-center">
+                                    <div class="panel-body">
+                                        <span class="fa-stack fa-2x"> 
+                                            <i class="fa fa-square fa-stack-2x text-primary"></i> 
+                                            <i class="fa fa-copy fa-stack-1x fa-inverse"></i> 
+                                        </span>
+                                        <h2 class="StepTitle">New Queries</h2>
+                                        <p class="links cl-effect-1">
+                                            <a href="unread-queries.php">
+                                                <?php 
+                                                $sql = mysqli_query($con, "SELECT * FROM tblcontactus WHERE IsRead IS NULL");
+                                                $num_rows22 = mysqli_num_rows($sql);
+                                                ?>
+                                                New Queries: <?php echo htmlentities($num_rows22); ?>
+                                            </a>
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <?php include('include/footer.php'); ?>
+    </div>
+
+    <script src="vendor/jquery/jquery.min.js"></script>
+    <script src="vendor/bootstrap/js/bootstrap.min.js"></script>
+    <script src="vendor/modernizr/modernizr.js"></script>
+    <script src="vendor/jquery-cookie/jquery.cookie.js"></script>
+    <script src="vendor/perfect-scrollbar/perfect-scrollbar.min.js"></script>
+    <script src="vendor/switchery/switchery.min.js"></script>
+    <script src="vendor/maskedinput/jquery.maskedinput.min.js"></script>
+    <script src="vendor/bootstrap-touchspin/jquery.bootstrap-touchspin.min.js"></script>
+    <script src="vendor/autosize/autosize.min.js"></script>
+    <script src="vendor/selectFx/classie.js"></script>
+    <script src="vendor/selectFx/selectFx.js"></script>
+    <script src="vendor/select2/select2.min.js"></script>
+    <script src="vendor/bootstrap-datepicker/bootstrap-datepicker.min.js"></script>
+    <script src="vendor/bootstrap-timepicker/bootstrap-timepicker.min.js"></script>
+    <script src="assets/js/main.js"></script>
+    <script src="assets/js/form-elements.js"></script>
+    <script>
+        jQuery(document).ready(function() {
+            Main.init();
+            FormElements.init();
+        });
+    </script>
+</body>
+</html>
